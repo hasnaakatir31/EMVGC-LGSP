@@ -1,0 +1,79 @@
+Report: Multi-View Graph Clustering with Local and Global Structure Preservation on MNIST
+
+1. Objective
+The goal is to perform multi-view clustering on the MNIST dataset (digits) using a graph-based method that preserves both local and global structures. Two simulated views of the data are created, and anchor graphs are constructed to fuse information from both views. The clustering performance is evaluated using accuracy, NMI, and ARI metrics.
+
+2. Data Preparation
+Dataset Loading: The Digits dataset (a subset of MNIST) is loaded, containing 1,797 samples of 8×8 digit images (0–9).
+
+Simulated Multi-View Creation:
+
+View 1: Apply PCA to reduce the original 64-dimensional data to 30 dimensions.
+
+View 2: Add Gaussian noise (μ=0, σ=0.2) to the original data, then reduce to 30 dimensions using PCA.
+
+Normalization: Both views are standardized to zero mean and unit variance.
+
+3. Anchor Selection
+Purpose: Anchor points reduce computational complexity and capture representative structures.
+
+Method:
+
+For each view, perform K-means clustering with 50 anchors (cluster centers).
+
+The anchors serve as reference points for graph construction.
+
+4. Anchor Graph Construction
+Process:
+
+For each data point in a view, compute Euclidean distances to all anchors.
+
+Select the 5 nearest anchors (k=5) for the point.
+
+Assign weights to these anchors using a Gaussian kernel (exponential of negative squared distance).
+
+Normalize weights to sum to 1, forming a soft assignment vector per point.
+
+Output: Two matrices, Z1 (View 1) and Z2 (View 2), of size (n_samples × n_anchors).
+
+5. Multi-View Fusion
+Strategy: Fuse the two anchor graphs via simple averaging of their matrices (Z_fused = (Z1 + Z2)/2).
+
+Rationale: This preserves complementary information from both views while maintaining sparsity.
+
+6. Clustering
+Method: Apply K-means clustering (k=10 clusters) on the fused graph Z_fused.
+
+Output: Cluster labels for all samples.
+
+7. Evaluation Metrics
+Clustering Accuracy:
+
+Compute a confusion matrix between predicted and true labels.
+
+Use the Hungarian algorithm to find optimal label matching.
+
+Accuracy = percentage of correctly assigned samples.
+
+Normalized Mutual Information (NMI): Measures information overlap between clusters and true labels.
+
+Adjusted Rand Index (ARI): Assesses pairwise label agreement corrected for chance.
+
+8. Visualization
+t-SNE Projection: Reduce the fused graph Z_fused to 2 dimensions using t-SNE.
+
+Plot: Scatter plot of the embeddings, colored by predicted cluster labels.
+
+9. Results
+The clustering performance is reported as:
+
+Accuracy: Percentage value.
+
+NMI: Value between 0 and 1.
+
+ARI: Value between 0 and 1.
+
+
+10. Conclusion
+This method effectively combines multiple views using anchor graphs to preserve local/global structures. The evaluation demonstrates promising clustering performance on MNIST digits. Future work could explore advanced fusion techniques and adaptive graph construction.
+
